@@ -6,11 +6,18 @@ import signal
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LIB = os.path.normpath(os.path.join(HERE, "..", "lib"))
+SITE = os.path.normpath(os.path.join(HERE, ".."))
+LIB = os.path.join(SITE, "lib")
 if os.path.isdir(LIB):
     sys.path.insert(0, LIB)
 else:  # running from the source tree
     sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..")))
+
+# Prefer a config.json next to the site (same folder as index.html) when NGINX
+# hasn't set FRESNEL_CONFIG; otherwise load_config falls back to /etc/fresnelkml.
+_site_cfg = os.path.join(SITE, "config.json")
+if not os.environ.get("FRESNEL_CONFIG") and os.path.isfile(_site_cfg):
+    os.environ["FRESNEL_CONFIG"] = _site_cfg
 
 from fresnelkml.webapi import MAX_BODY, handle_request  # noqa: E402
 

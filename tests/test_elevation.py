@@ -34,8 +34,15 @@ def test_opentopodata_request_and_parse(monkeypatch):
 
 
 def test_opentopodata_null_and_error(monkeypatch):
-    monkeypatch.setattr(httpjson, "get_json", lambda *a, **k: {"status": "OK", "results": [{"elevation": None}]})
+    # covered null (dataset present) → None; uncovered (no dataset) → MISSING
+    monkeypatch.setattr(httpjson, "get_json",
+                        lambda *a, **k: {"status": "OK", "results": [{"elevation": None, "dataset": "ned10m"}]})
     assert OpenTopoDataProvider("otd").fetch([(0, 0)]) == [None]
+    monkeypatch.setattr(httpjson, "get_json",
+                        lambda *a, **k: {"status": "OK", "results": [{"elevation": None, "dataset": None}]})
+    assert OpenTopoDataProvider("otd").fetch([(0, 0)]) == [MISSING]
+    monkeypatch.setattr(httpjson, "get_json", lambda *a, **k: {"status": "OK", "results": [{"elevation": None}]})
+    assert OpenTopoDataProvider("otd").fetch([(0, 0)]) == [MISSING]
     monkeypatch.setattr(httpjson, "get_json", lambda *a, **k: {"status": "INVALID_REQUEST", "error": "bad"})
     with pytest.raises(ElevationError, match="bad"):
         OpenTopoDataProvider("otd").fetch([(0, 0)])

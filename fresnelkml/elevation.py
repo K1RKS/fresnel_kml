@@ -106,7 +106,12 @@ class OpenTopoDataProvider(ElevationProvider):
         for item in results:
             elev = _as_float(item.get("elevation"))
             dataset = item.get("dataset")
-            out.append(None if elev is None else (elev, f"{self.name}:{dataset}" if dataset else self.name))
+            if elev is None:
+                # null elevation with no dataset = uncovered (e.g. local mirror outside
+                # its tiles); null with a dataset = covered null (e.g. open water)
+                out.append(MISSING if not dataset else None)
+            else:
+                out.append((elev, f"{self.name}:{dataset}" if dataset else self.name))
         return out
 
 

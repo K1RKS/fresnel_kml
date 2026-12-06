@@ -66,7 +66,7 @@ Then open `http://SERVER/site/` in a browser.
 With no config file, the server looks up ground elevation from the USGS 3DEP image service, then the public OpenTopoData server, falling back to Open-Elevation. To change that, create `/etc/fresnelkml/config.json` from [config.example.json](config.example.json) and edit the `chain` list. Sources are tried in order, per point.
 
 - `arcgis_image` with a `url`: an ArcGIS image service sampled with `getSamples`, such as USGS 3DEP. `units` is `m`, `ft` or `ftUS`; `retries` defaults to 0 and `timeout_s` should allow for slow responses (3DEP can take 10 to 20 s for a long path).
-- `opentopodata` with a `url`: the public server or your own (`http://10.0.0.5:5000/v1`). Set `min_interval_s` to 0 for your own server.
+- `opentopodata` with a `url`: the public server or your own (`http://10.0.0.5:5000/v1`). Set `min_interval_s` to 0 for your own server. A local Oregon LIDAR mirror that speaks OpenTopoData (`GET /v1/be,usgs13?locations=...`, elevations in metres) belongs first in the chain, with the public sources after it as fallback; see [config.example.json](config.example.json).
 - `local_hgt` with a `path`: a folder of SRTM tiles. Download them once with:
 
   ```bash
@@ -79,6 +79,7 @@ With no config file, the server looks up ground elevation from the USGS 3DEP ima
 - For fully offline use, make the chain only the `local_hgt` entry, or only a LAN OpenTopoData entry.
 - Lookups are cached on disk when `/var/cache/fresnelkml` exists; see [section 7](#7-optional-local-cache).
 - A config file in another place can be selected with `fastcgi_param FRESNEL_CONFIG /path/config.json;`.
+- Or place a `config.json` in the site folder (next to `index.html`). The CGI uses that when `FRESNEL_CONFIG` is unset, before falling back to `/etc/fresnelkml/config.json`. Handy when the deploy user can write the site tree but not `/etc`.
 
 ### Lidar surface sources
 
@@ -87,17 +88,20 @@ The page's "Along the path: LIDAR" choice samples highest-hit surface models (tr
 ```json
 "surface": {
   "sources": [
+    {"name": "local-dsm", "label": "Oregon DOGAMI lidar (local)",
+     "url": "http://172.27.2.18:5000/arcgis/rest/services/dsm/ImageServer",
+     "units": "ft", "bbox": [-124.8, 41.9, -116.4, 46.4]},
     {"name": "dogami", "label": "Oregon DOGAMI lidar",
      "url": "https://gis.dogami.oregon.gov/arcgis/rest/services/lidar/DIGITAL_SURFACE_MODEL_MOSAIC/ImageServer",
      "units": "ftUS", "bbox": [-124.8, 41.9, -116.4, 46.4]}
   ],
-  "spacing_m": 3, "max_points": 25000, "threads": 6, "timeout_s": 20, "time_budget_s": 30
+  "spacing_m": 1, "max_points": 50000, "threads": 6, "timeout_s": 20, "time_budget_s": 30
 }
 ```
 
-- Each source is an ArcGIS image service of a highest-hit (first-return) surface, in heights above sea level, with `getSamples` enabled and no login. `units` is `m`, `ft` or `ftUS`. `label` is shown to users. `bbox` (`[west, south, east, north]` in degrees) skips the source for points outside it.
+- Each source is an ArcGIS image service of a highest-hit (first-return) surface, in heights above sea level, with `getSamples` enabled and no login. A local mirror that implements the same `.../ImageServer/getSamples` route (native feet for DOGAMI DSM) can be listed first; keep the public DOGAMI URL as a later fallback. `units` is `m`, `ft` or `ftUS`. `label` is shown to users. `bbox` (`[west, south, east, north]` in degrees) skips the source for points outside it.
 - Sources are tried in order; a later one only fills points an earlier one has no data for.
-- `spacing_m` is the distance between samples along the path, `max_points` caps the samples per request (long paths get a wider spacing), and lidar fetching stops after `time_budget_s` or 40 s from the start of the request, whichever is first, so the request finishes well inside the 60 s `fastcgi_read_timeout`.
+- `spacing_m` is the distance between samples along the path (1 m matches 3 ft LIDAR), `max_points` caps the samples per request (long paths get a wider spacing), and lidar fetching stops after `time_budget_s` or 40 s from the start of the request, whichever is first, so the request finishes well inside the 60 s `fastcgi_read_timeout`.
 - `"sources": []` turns LIDAR off; the page then greys it out.
 
 ## 5. Optional: map tile servers

@@ -1,0 +1,89 @@
+{
+  "elevation": {
+    "chain": [
+      {
+        "name": "local",
+        "type": "opentopodata",
+        "url": "http://172.27.2.18:5000/v1",
+        "datasets": "be,usgs13",
+        "batch": 1000,
+        "min_interval_s": 0
+      },
+      {
+        "name": "3dep",
+        "type": "arcgis_image",
+        "url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+        "units": "m",
+        "timeout_s": 20
+      },
+      {
+        "name": "opentopodata",
+        "type": "opentopodata",
+        "url": "https://api.opentopodata.org/v1",
+        "datasets": "ned10m,srtm30m",
+        "batch": 100,
+        "min_interval_s": 1.0
+      },
+      {
+        "name": "open-elevation",
+        "type": "open-elevation",
+        "url": "https://api.open-elevation.com/api/v1/lookup"
+      }
+    ],
+    "timeout_s": 10,
+    "retries": 2
+  },
+  "cache": {
+    "dir": "/var/cache/fresnelkml",
+    "max_mb": 1024,
+    "services": {
+      "local": 0,
+      "local-dsm": 0,
+      "3dep": 2048,
+      "dogami": 4096
+    }
+  },
+  "surface": {
+    "sources": [
+      {
+        "name": "local-dsm",
+        "label": "Oregon DOGAMI lidar (local)",
+        "url": "http://172.27.2.18:5000/arcgis/rest/services/dsm/ImageServer",
+        "units": "ft",
+        "bbox": [
+          -124.8,
+          41.9,
+          -116.4,
+          46.4
+        ]
+      },
+      {
+        "name": "dogami",
+        "label": "Oregon DOGAMI lidar",
+        "url": "https://gis.dogami.oregon.gov/arcgis/rest/services/lidar/DIGITAL_SURFACE_MODEL_MOSAIC/ImageServer",
+        "units": "ftUS",
+        "bbox": [
+          -124.8,
+          41.9,
+          -116.4,
+          46.4
+        ]
+      }
+    ],
+    "spacing_m": 1,
+    "max_points": 50000,
+    "threads": 6,
+    "timeout_s": 20,
+    "time_budget_s": 30
+  },
+  "nodes": {
+    "feeds": [
+      {
+        "name": "K1RKS MeshMap",
+        "base": "http://172.27.15.20:8090/api/v1/"
+      }
+    ],
+    "cache_ttl_s": 60,
+    "stale_after_s": 3600
+  }
+}
