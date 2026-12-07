@@ -17,17 +17,27 @@ sys.path.insert(0, ROOT)
 from fresnelkml import __version__  # noqa: E402
 
 
-def stamp_assets(site: str) -> None:
-    """Add a content hash to the script and stylesheet links so browsers fetch new versions."""
-    index = os.path.join(site, "index.html")
-    with open(index, encoding="utf-8") as fh:
+def _stamp_page(site: str, page: str, assets: tuple[str, ...]) -> None:
+    path = os.path.join(site, page)
+    if not os.path.isfile(path):
+        return
+    with open(path, encoding="utf-8") as fh:
         html = fh.read()
-    for asset in ("app.js", "sites.js", "style.css"):
-        with open(os.path.join(site, asset), "rb") as fh:
+    for asset in assets:
+        asset_path = os.path.join(site, asset)
+        if not os.path.isfile(asset_path):
+            continue
+        with open(asset_path, "rb") as fh:
             digest = hashlib.sha256(fh.read()).hexdigest()[:10]
         html = html.replace(f'"{asset}"', f'"{asset}?v={digest}"')
-    with open(index, "w", encoding="utf-8") as fh:
+    with open(path, "w", encoding="utf-8") as fh:
         fh.write(html)
+
+
+def stamp_assets(site: str) -> None:
+    """Add a content hash to the script and stylesheet links so browsers fetch new versions."""
+    _stamp_page(site, "index.html", ("app.js", "sites.js", "style.css"))
+    _stamp_page(site, "lidar_test.html", ("lidar_test.js", "lidar_test.css"))
 
 
 def build(out_dir: str, name: str = "site", tarball: bool = True) -> str:

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lidar Test</title>
+<link rel="stylesheet" href="assets/leaflet/leaflet.css">
+<link rel="stylesheet" href="lidar_test.css">
+</head>
+<body>
+<header>
+  <h1>Lidar Test</h1>
+  <p>Click the map to drop pins and look up ground elevation and lidar height above ground.
+     <a class="linkish" href="./">Back to Fresnel KML</a></p>
+</header>
+
+<main>
+  <div id="map" aria-label="OpenStreetMap"></div>
+
+  <section id="location-data" aria-labelledby="loc-heading">
+    <h2 id="loc-heading">Location data</h2>
+    <div id="cursor-gps" class="cursor-gps" aria-live="polite">Cursor: —</div>
+    <ul id="pin-list" class="pin-list"></ul>
+  </section>
+</main>
+
+<footer>
+  <p>Ground from the configured elevation chain; lidar surface from the configured DSM (Oregon DOGAMI by default).</p>
+</footer>
+
+<script src="assets/leaflet/leaflet.js"></script>
+<script src="lidar_test.js"></script>
+</body>
+</html>

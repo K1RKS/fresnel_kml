@@ -168,6 +168,79 @@ def test_ground_lookup_errors(local_config, query, status, field):
     assert data["error"] and data.get("field") == field
 
 
+def test_lidar_lookup(local_config, monkeypatch):
+    from fresnelkml.surface import SurfaceSamples
+
+    class FakeSampler:
+        def __init__(self, *a, **k):
+            pass
+
+        def sample(self, points, deadline=None, progress=None):
+            return SurfaceSamples([150.0], ["Oregon DOGAMI lidar"], datasets=[(0, 42)])
+
+        def describe(self, wanted, deadline):
+            return {k: {"source": "Oregon DOGAMI lidar", "name": "OLC Test 2018", "year": 2018}
+                    for k in wanted}
+
+    monkeypatch.setattr("fresnelkml.webapi.SurfaceSampler", FakeSampler)
+    env = {"FRESNEL_CONFIG": local_config}
+    resp = handle_request("GET", "lidar&lat=37.5&lon=-121.5", env=env)
+    assert resp.status == 200
+    data = json.loads(resp.body)
+    assert data["lat"] == 37.5 and data["lon"] == -121.5
+    assert data["ground_source"].startswith("local") and not data["assumed_zero"]
+    assert isinstance(data["ground_m"], float)
+    assert data["surface_m"] == 150.0
+    assert data["height_m"] == pytest.approx(150.0 - data["ground_m"])
+    assert data["surface_source"] == "Oregon DOGAMI lidar"
+    assert data["dataset"] == {"name": "OLC Test 2018", "year": 2018}
+
+
+def test_lidar_no_coverage(tmp_path, tile_dir):
+    path = tmp_path / "config.json"
+    path.write_text('{"elevation": {"chain": [{"name": "local", "type": "local_hgt", "path": "%s"}]}, '
+                    '"cache": {"dir": null}, "surface": {"sources": []}}' % tile_dir)
+    resp = handle_request("GET", "lidar&lat=37.5&lon=-121.5", env={"FRESNEL_CONFIG": str(path)})
+    assert resp.status == 200
+    data = json.loads(resp.body)
+    assert isinstance(data["ground_m"], float)
+    assert data["surface_m"] is None and data["height_m"] is None
+    assert data["surface_source"] is None and data["dataset"] is None
+
+
+def test_lidar_null_sample(local_config, monkeypatch):
+    from fresnelkml.surface import SurfaceSamples
+
+    class FakeSampler:
+        def __init__(self, *a, **k):
+            pass
+
+        def sample(self, points, deadline=None, progress=None):
+            return SurfaceSamples([None], [None], datasets=[None])
+
+        def describe(self, wanted, deadline):
+            return {}
+
+    monkeypatch.setattr("fresnelkml.webapi.SurfaceSampler", FakeSampler)
+    resp = handle_request("GET", "lidar&lat=37.5&lon=-121.5", env={"FRESNEL_CONFIG": local_config})
+    assert resp.status == 200
+    data = json.loads(resp.body)
+    assert data["surface_m"] is None and data["height_m"] is None
+
+
+@pytest.mark.parametrize("query,status,field", [
+    ("lidar&lat=95&lon=0", 400, "lidar.lat"),
+    ("lidar&lat=37.5", 400, "lidar.lat"),
+    ("lidar&lat=37.5&lon=-121.5&source=nope", 400, "source"),
+    ("lidar&lat=10&lon=10", 502, None),
+])
+def test_lidar_lookup_errors(local_config, query, status, field):
+    resp = handle_request("GET", query, env={"FRESNEL_CONFIG": local_config})
+    assert resp.status == status
+    data = json.loads(resp.body)
+    assert data["error"] and data.get("field") == field
+
+
 def test_google_key_in_request_is_ignored(monkeypatch, tmp_path):
     seen = []
 

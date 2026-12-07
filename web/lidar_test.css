@@ -1,0 +1,118 @@
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --ink: #1d232b;
+  --muted: #5c6773;
+  --line: #d6dbe1;
+  --accent: #1f6feb;
+  --blocked: #cf222e;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+[hidden] { display: none !important; }
+body { margin: 0; }
+header, main, footer { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+header h1 { margin: 24px 0 4px; font-size: 1.6rem; }
+header p, footer { color: var(--muted); }
+footer { font-size: 0.85rem; padding-bottom: 32px; }
+a.linkish { color: var(--accent); text-decoration: none; }
+a.linkish:hover, a.linkish:focus-visible { text-decoration: underline; }
+
+#map {
+  height: min(70vh, 640px);
+  min-height: 360px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 12px 0 20px;
+  background: #e8ecf0;
+}
+
+#location-data {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 16px 16px;
+  margin-bottom: 24px;
+}
+#location-data h2 { margin: 4px 0 10px; font-size: 1.15rem; }
+
+.cursor-gps {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92rem;
+  color: var(--muted);
+  padding: 6px 0 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+
+.pin-list { list-style: none; margin: 0; padding: 0; }
+.pin-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px 12px;
+  align-items: start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pin-row:last-child { border-bottom: none; }
+.pin-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  min-width: 3.5rem;
+}
+.pin-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--line);
+  flex-shrink: 0;
+}
+.pin-body { font-size: 0.9rem; min-width: 0; }
+.pin-coords {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88rem;
+  margin-bottom: 4px;
+}
+.pin-stats { color: var(--muted); font-size: 0.88rem; line-height: 1.45; }
+.pin-stats .err { color: var(--blocked); }
+.pin-delete {
+  background: none;
+  border: 1px solid transparent;
+  color: var(--muted);
+  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 0;
+}
+.pin-delete:hover, .pin-delete:focus-visible {
+  color: var(--blocked);
+  border-color: #ffccc7;
+  background: #fff1f0;
+}
+
+.pin-marker {
+  background: none;
+  border: none;
+}
+.pin-marker span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 14px;
+  color: #fff;
+  font: 700 12px/1 system-ui, sans-serif;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  border: 2px solid #fff;
+  transform: translate(-50%, -50%);
+}
