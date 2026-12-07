@@ -47,6 +47,49 @@ a.linkish:hover, a.linkish:focus-visible { text-decoration: underline; }
   margin-bottom: 8px;
 }
 
+.add-pin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  align-items: flex-end;
+  padding: 0 0 12px;
+  margin: 0 0 4px;
+  border-bottom: 1px solid var(--line);
+}
+.add-pin label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.88rem;
+  flex: 1 1 140px;
+  max-width: 220px;
+}
+.add-pin input {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  min-width: 0;
+}
+.add-pin input.invalid { border-color: var(--blocked); background: #fff5f5; }
+.add-pin button[type=submit] {
+  font: inherit;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 14px;
+  cursor: pointer;
+  height: fit-content;
+}
+.add-pin-error {
+  flex: 1 1 100%;
+  color: var(--blocked);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
 .pin-list { list-style: none; margin: 0; padding: 0; }
 .pin-row {
   display: grid;

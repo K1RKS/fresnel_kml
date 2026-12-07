@@ -10,7 +10,7 @@
 <body>
 <header>
   <h1>Lidar Test</h1>
-  <p>Click the map to drop pins and look up ground elevation and lidar height above ground.
+  <p>Click the map or enter GPS coordinates to drop pins and look up ground elevation and lidar height above ground.
      <a class="linkish" href="./">Back to Fresnel KML</a></p>
 </header>
 
@@ -20,6 +20,12 @@
   <section id="location-data" aria-labelledby="loc-heading">
     <h2 id="loc-heading">Location data</h2>
     <div id="cursor-gps" class="cursor-gps" aria-live="polite">Cursor: —</div>
+    <form id="add-pin-form" class="add-pin" novalidate autocomplete="off">
+      <label>Latitude <input name="lat" type="text" inputmode="decimal" placeholder="45.31005" required></label>
+      <label>Longitude <input name="lon" type="text" inputmode="decimal" placeholder="-122.88422" required></label>
+      <button type="submit">Add pin</button>
+      <div id="add-pin-error" class="add-pin-error" aria-live="polite" hidden></div>
+    </form>
     <ul id="pin-list" class="pin-list"></ul>
   </section>
 </main>

@@ -73,7 +73,7 @@ function pinIcon(name, color) {
   });
 }
 
-function placePin(lat, lon) {
+function placePin(lat, lon, { pan = false } = {}) {
   const id = nextPinId++;
   const name = `P${id}`;
   const color = PIN_COLORS[(id - 1) % PIN_COLORS.length];
@@ -93,7 +93,44 @@ function placePin(lat, lon) {
 
   const pin = { id, name, color, lat, lon, marker, row, abort: null };
   pins.set(id, pin);
+  if (pan) map.panTo([lat, lon]);
   fetchPinData(pin);
+}
+
+function parseCoord(text, axis) {
+  const n = Number(String(text).trim());
+  if (!Number.isFinite(n)) return null;
+  if (axis === "lat" && (n < -90 || n > 90)) return null;
+  if (axis === "lon" && (n < -180 || n > 180)) return null;
+  return n;
+}
+
+function setupAddPinForm() {
+  const form = $("#add-pin-form");
+  const err = $("#add-pin-error");
+  const latInput = form.elements.lat;
+  const lonInput = form.elements.lon;
+
+  form.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    err.hidden = true;
+    err.textContent = "";
+    latInput.classList.remove("invalid");
+    lonInput.classList.remove("invalid");
+
+    const lat = parseCoord(latInput.value, "lat");
+    const lon = parseCoord(lonInput.value, "lon");
+    if (lat == null) latInput.classList.add("invalid");
+    if (lon == null) lonInput.classList.add("invalid");
+    if (lat == null || lon == null) {
+      err.textContent = "Enter valid latitude (−90…90) and longitude (−180…180).";
+      err.hidden = false;
+      return;
+    }
+    placePin(lat, lon, { pan: true });
+    form.reset();
+    latInput.focus();
+  });
 }
 
 function removePin(id) {
@@ -146,4 +183,5 @@ async function fetchPinData(pin) {
 (async function main() {
   const mapConfig = await loadMapConfig();
   initMap(mapConfig);
+  setupAddPinForm();
 })();
